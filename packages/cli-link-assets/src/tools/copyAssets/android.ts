@@ -26,20 +26,14 @@ import {
 import {AndroidCopyAssetsOptions, CopyAssets} from './types';
 
 const copyAssetsAndroid: CopyAssets = (assetFiles, options) => {
-  const {
-    platformPath,
-    platformAssetsPath,
-    shouldUseFontXMLFiles,
-    isResourceFile,
-  } = options as AndroidCopyAssetsOptions;
+  const {platformPath, platformAssetsPath, shouldUseFontXMLFiles} =
+    options as AndroidCopyAssetsOptions;
   const isUsingKotlin = isProjectUsingKotlin(platformPath);
 
   // If the assets are not fonts and don't need to link with XML files, just copy them.
   if (!shouldUseFontXMLFiles) {
-    assetFiles.forEach((file) => {
-      const fileName = isResourceFile
-        ? convertToAndroidResourceName(path.basename(file))
-        : path.basename(file);
+    assetFiles.forEach(({path: file, identifier}) => {
+      const fileName = identifier;
       const filePath = path.join(platformAssetsPath, fileName);
       try {
         fs.copySync(file, filePath);
@@ -60,7 +54,7 @@ const copyAssetsAndroid: CopyAssets = (assetFiles, options) => {
 
   const fontFamilyMap: FontFamilyMap = {};
 
-  assetFiles.forEach((file) => {
+  assetFiles.forEach(({path: file, identifier}) => {
     const font = readAndParseFontFile(file);
 
     const {
@@ -137,7 +131,7 @@ const copyAssetsAndroid: CopyAssets = (assetFiles, options) => {
     }
 
     fontFamilyMap[fontFamily].files.push({
-      name: convertToAndroidResourceName(path.basename(file)),
+      name: identifier,
       path: file,
       weight,
       isItalic,

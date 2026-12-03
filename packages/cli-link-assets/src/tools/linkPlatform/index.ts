@@ -2,6 +2,7 @@ import {CLIError, logger} from '@react-native-community/cli-tools';
 import fs from 'fs';
 import path from 'path';
 import sha1File from '../../sha1File';
+import getAssetIdentifier from '../assetIdentifier';
 import {CleanAssets} from '../cleanAssets/types';
 import {CopyAssets} from '../copyAssets/types';
 import {AssetPathAndSHA1, Manifest} from '../manifest';
@@ -64,17 +65,16 @@ type FileFilter = {
   options?: LinkOptionAndroidConfig | LinkOptionIOSConfig;
 };
 
+type AssetWithIdentifier = AssetPathAndSHA1 & {identifier: string};
+
 function uniqWith<T>(arr: T[], fn: (a: T, b: T) => boolean) {
   return arr.filter(
     (element, index) => arr.findIndex((step) => fn(element, step)) === index,
   );
 }
 
-function clearDuplicated(assets: AssetPathAndSHA1[]) {
-  return uniqWith(
-    assets,
-    (a, b) => path.parse(a.path).base === path.parse(b.path).base,
-  );
+function clearDuplicated<T extends AssetPathAndSHA1>(assets: T[]): T[] {
+  return uniqWith(assets, (a, b) => a.identifier === b.identifier);
 }
 
 const filesToIgnore = ['.DS_Store', 'Thumbs.db'];
@@ -85,33 +85,26 @@ function filterFilesToIgnore(asset: AssetPathAndSHA1) {
 function getAbsolute(filePath: string, dirPath: string) {
   return path.isAbsolute(filePath) ? filePath : path.resolve(dirPath, filePath);
 }
-function getRelative(filePath: string, dirPath: string) {
-  return path.isAbsolute(filePath)
-    ? path.relative(dirPath, filePath)
-    : filePath;
+
+function hasSameIdentifier(
+  assets: AssetPathAndSHA1[],
+  asset: AssetPathAndSHA1,
+) {
+  return assets.some(
+    (otherAsset) => otherAsset.identifier === asset.identifier,
+  );
 }
 
-const filterAssetByAssetsWhichNotExists =
-  (assets: AssetPathAndSHA1[], rootPath: string) =>
-  (asset: AssetPathAndSHA1) => {
-    const relativeFilePath = getRelative(asset.path, rootPath);
-
-    return (
-      assets
-        .map((otherAsset) => {
-          return {
-            ...otherAsset,
-            path: getRelative(otherAsset.path, rootPath),
-          };
-        })
-        .findIndex((otherAsset) => {
-          return (
-            relativeFilePath === otherAsset.path &&
-            asset.sha1 === otherAsset.sha1
-          );
-        }) === -1
-    );
-  };
+function hasSameIdentifierAndSHA1(
+  assets: AssetPathAndSHA1[],
+  asset: AssetPathAndSHA1,
+) {
+  return assets.some(
+    (otherAsset) =>
+      otherAsset.identifier === asset.identifier &&
+      otherAsset.sha1 === asset.sha1,
+  );
+}
 
 function linkPlatform({
   name,
@@ -127,19 +120,23 @@ function linkPlatform({
 }: LinkPlatformOptions) {
   let showAndroidRelinkingWarning = false;
 
-  let previouslyLinkedAssets: AssetPathAndSHA1[] = [];
+  let previouslyLinkedAssets: AssetWithIdentifier[] = [];
   try {
-    previouslyLinkedAssets = manifest.read().map((asset) => {
-      return {
-        ...asset,
-        path: asset.path.split('/').join(path.sep), // Convert path to whatever system this is
-      };
-    });
+    previouslyLinkedAssets = clearDuplicated(
+      manifest.read().map((asset) => {
+        return {
+          ...asset,
+          identifier:
+            asset.identifier ?? getAssetIdentifier(asset.path, platform),
+          path: asset.path.split('/').join(path.sep), // Convert path to whatever system this is
+        };
+      }),
+    );
   } catch (e) {
     // ok, manifest not found meaning no need to clean
   }
 
-  let assets: AssetPathAndSHA1[] = [];
+  let assets: AssetWithIdentifier[] = [];
 
   const loadAsset = (assetMightNotAbsolute: string) => {
     const asset = getAbsolute(assetMightNotAbsolute, rootPath);
@@ -156,6 +153,7 @@ function linkPlatform({
         assets = assets.concat({
           path: asset,
           sha1,
+          identifier: getAssetIdentifier(asset, platform),
         });
       }
     } catch (e) {
@@ -189,7 +187,7 @@ function linkPlatform({
   for (const fileFilter of fileFilters) {
     const assetsToUnlink = previouslyLinkedAssets
       .filter(fileFilter.filter)
-      .filter(filterAssetByAssetsWhichNotExists(assets, rootPath));
+      .filter((asset) => !hasSameIdentifier(assets, asset));
 
     const androidAssetsToRelink = previouslyLinkedAssets
       .filter(fileFilter.filter)
@@ -198,7 +196,7 @@ function linkPlatform({
     const assetsToLink = assets
       .filter(fileFilter.filter)
       .filter(
-        filterAssetByAssetsWhichNotExists(previouslyLinkedAssets, rootPath),
+        (asset) => !hasSameIdentifierAndSHA1(previouslyLinkedAssets, asset),
       );
 
     const platformPath = platformConfig.path;
@@ -230,7 +228,11 @@ function linkPlatform({
         `Relinking old ${fileFilter.name} assets from ${name} project to use XML resources`,
       );
       cleanAssets(
-        androidAssetsToRelink.map((asset) => getAbsolute(asset.path, rootPath)),
+        androidAssetsToRelink.map((asset) => ({
+          path: getAbsolute(asset.path, rootPath),
+          // The old Android font layout used the original file name.
+          identifier: path.basename(asset.path),
+        })),
         platform === 'android'
           ? {
               platformPath: platformPath,
@@ -245,15 +247,24 @@ function linkPlatform({
             },
       );
 
+      const assetsToRelink = androidAssetsToRelink
+        .filter(
+          (androidAsset) =>
+            !assetsToUnlink.some(
+              (assetToUnlink) =>
+                assetToUnlink.identifier === androidAsset.identifier,
+            ),
+        )
+        .map((androidAsset) =>
+          assets.find((asset) => asset.identifier === androidAsset.identifier),
+        )
+        .filter((asset): asset is AssetWithIdentifier => Boolean(asset));
+
       copyAssets(
-        androidAssetsToRelink
-          .filter(
-            (androidAsset) =>
-              !assetsToUnlink.some(
-                (assetToUnlink) => assetToUnlink.path === androidAsset.path,
-              ),
-          )
-          .map((asset) => getAbsolute(asset.path, rootPath)),
+        assetsToRelink.map((asset) => ({
+          path: getAbsolute(asset.path, rootPath),
+          identifier: asset.identifier,
+        })),
         platform === 'android'
           ? {
               platformPath: platformPath,
@@ -278,10 +289,14 @@ function linkPlatform({
           .filter(
             (assetToUnlink) =>
               !androidAssetsToRelink.some(
-                (androidAsset) => androidAsset.path === assetToUnlink.path,
+                (androidAsset) =>
+                  androidAsset.identifier === assetToUnlink.identifier,
               ),
           )
-          .map((asset) => getAbsolute(asset.path, rootPath)),
+          .map((asset) => ({
+            path: getAbsolute(asset.path, rootPath),
+            identifier: asset.identifier,
+          })),
         platform === 'android'
           ? {
               platformPath: platformPath,
@@ -300,7 +315,10 @@ function linkPlatform({
     if (assetsToLink.length > 0) {
       logger.info(`Linking ${fileFilter.name} assets to ${name} project`);
       copyAssets(
-        assetsToLink.map((asset) => asset.path),
+        assetsToLink.map((asset) => ({
+          path: asset.path,
+          identifier: asset.identifier,
+        })),
         platform === 'android'
           ? {
               platformPath: platformPath,
@@ -319,8 +337,9 @@ function linkPlatform({
 
   manifest.write(
     assets.map((asset) => ({
-      ...asset,
       path: path.relative(rootPath, asset.path).split(path.sep).join('/'), // Convert path to POSIX just for manifest
+      sha1: asset.sha1,
+      identifier: asset.identifier,
     })),
   ); // Make relative
 

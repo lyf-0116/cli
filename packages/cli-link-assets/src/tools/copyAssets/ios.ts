@@ -24,11 +24,11 @@ const copyAssets: CopyAssets = (assetFiles, options) => {
 
   createGroupWithMessage(project, 'Resources');
 
-  function addResourceFile(assets: string[]) {
+  function addResourceFile(assets: {path: string; identifier: string}[]) {
     return assets
       .map(
         (asset) =>
-          project.addResourceFile(path.relative(platformPath, asset), {
+          project.addResourceFile(path.relative(platformPath, asset.path), {
             target: project.getFirstTarget().uuid,
           }) as PBXFile,
       )

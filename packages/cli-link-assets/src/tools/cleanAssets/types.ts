@@ -2,6 +2,11 @@ type CleanAssetsOptions = {
   platformPath: string;
 };
 
+type AssetFile = {
+  path: string;
+  identifier: string;
+};
+
 type AndroidCleanAssetsOptions = CleanAssetsOptions & {
   platformAssetsPath: string;
   shouldUseFontXMLFiles: boolean;
@@ -14,8 +19,13 @@ type IOSCleanAssetsOptions = CleanAssetsOptions & {
 };
 
 type CleanAssets = (
-  assetFiles: string[],
+  assetFiles: AssetFile[],
   options: AndroidCleanAssetsOptions | IOSCleanAssetsOptions,
 ) => void;
 
-export {CleanAssets, AndroidCleanAssetsOptions, IOSCleanAssetsOptions};
+export {
+  AssetFile,
+  CleanAssets,
+  AndroidCleanAssetsOptions,
+  IOSCleanAssetsOptions,
+};

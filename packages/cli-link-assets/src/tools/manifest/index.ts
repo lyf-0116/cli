@@ -16,6 +16,7 @@ type ManifestFile = {
 type AssetPathAndSHA1 = {
   path: string;
   sha1: string;
+  identifier?: string;
   shouldRelinkAndroidFonts?: boolean;
 };
 

@@ -20,11 +20,11 @@ const cleanAssetsIOS: CleanAssets = (assetFiles, options) => {
 
   createGroupWithMessage(project, 'Resources');
 
-  function removeResourceFile(files: string[]) {
+  function removeResourceFile(files: {path: string; identifier: string}[]) {
     return (files ?? [])
       .map(
         (asset) =>
-          project.removeResourceFile(path.relative(platformPath, asset), {
+          project.removeResourceFile(path.relative(platformPath, asset.path), {
             target: project.getFirstTarget().uuid,
           }) as PBXFile,
       )

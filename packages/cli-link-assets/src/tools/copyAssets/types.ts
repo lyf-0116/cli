@@ -2,6 +2,11 @@ type CopyAssetsOptions = {
   platformPath: string;
 };
 
+type AssetFile = {
+  path: string;
+  identifier: string;
+};
+
 type AndroidCopyAssetsOptions = CopyAssetsOptions & {
   platformAssetsPath: string;
   shouldUseFontXMLFiles: boolean;
@@ -14,8 +19,8 @@ type IOSCopyAssetsOptions = CopyAssetsOptions & {
 };
 
 type CopyAssets = (
-  assetFiles: string[],
+  assetFiles: AssetFile[],
   options: AndroidCopyAssetsOptions | IOSCopyAssetsOptions,
 ) => void;
 
-export {CopyAssets, AndroidCopyAssetsOptions, IOSCopyAssetsOptions};
+export {AssetFile, CopyAssets, AndroidCopyAssetsOptions, IOSCopyAssetsOptions};

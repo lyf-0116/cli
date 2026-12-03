@@ -22,20 +22,14 @@ import {
 import {AndroidCleanAssetsOptions, CleanAssets} from './types';
 
 const cleanAssetsAndroid: CleanAssets = (assetFiles, options) => {
-  const {
-    platformPath,
-    platformAssetsPath,
-    shouldUseFontXMLFiles,
-    isResourceFile,
-  } = options as AndroidCleanAssetsOptions;
+  const {platformPath, platformAssetsPath, shouldUseFontXMLFiles} =
+    options as AndroidCleanAssetsOptions;
   const isUsingKotlin = isProjectUsingKotlin(platformPath);
 
   // If the assets are not fonts and are not linked with XML files, just remove them.
   if (!shouldUseFontXMLFiles) {
-    assetFiles.forEach((file) => {
-      const fileName = isResourceFile
-        ? convertToAndroidResourceName(path.basename(file))
-        : path.basename(file);
+    assetFiles.forEach(({identifier}) => {
+      const fileName = identifier;
       const filePath = path.join(platformAssetsPath, fileName);
       try {
         fs.removeSync(filePath);
@@ -52,10 +46,10 @@ const cleanAssetsAndroid: CleanAssets = (assetFiles, options) => {
 
   const fontFamilyMap: FontFamilyMap = {};
 
-  assetFiles.forEach((file) => {
+  assetFiles.forEach(({identifier}) => {
     const fontFilePath = path.join(
       getFontResFolderPath(platformPath),
-      convertToAndroidResourceName(path.basename(file)),
+      identifier,
     );
 
     const font = readAndParseFontFile(fontFilePath);
@@ -75,7 +69,7 @@ const cleanAssetsAndroid: CleanAssets = (assetFiles, options) => {
     }
 
     fontFamilyMap[fontFamily].files.push({
-      name: convertToAndroidResourceName(path.basename(file)),
+      name: identifier,
       path: fontFilePath,
       weight: 0,
       isItalic: false,
