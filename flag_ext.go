@@ -15,6 +15,9 @@ type extFlag struct {
 	// whether this run set the flag, and its value before that
 	hasBeenSet bool
 	orig       string
+	// the value this run last set, used to tell an untouched previous run
+	// value from one the program has changed since then
+	lastSet string
 }
 
 func (e *extFlag) PreParse() error {
@@ -24,7 +27,9 @@ func (e *extFlag) PreParse() error {
 	// as klog's -log_backtrace_at (":0"), keeps the value that run set.
 	if e.hasBeenSet {
 		e.hasBeenSet = false
-		_ = e.f.Value.Set(e.orig)
+		if e.f.Value.String() == e.lastSet {
+			_ = e.f.Value.Set(e.orig)
+		}
 	}
 
 	return nil
@@ -43,6 +48,7 @@ func (e *extFlag) Set(_ string, val string) error {
 		e.hasBeenSet = true
 		e.orig = orig
 	}
+	e.lastSet = e.f.Value.String()
 	return nil
 }
 

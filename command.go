@@ -17,6 +17,12 @@ const (
 
 type contextKey string
 
+type pendingFlagSet struct {
+	flag  Flag
+	name  string
+	value string
+}
+
 // Command contains everything needed to run an application that
 // accepts a string slice of arguments such as os.Args. A given
 // Command may contain Flags and sub-commands in Commands.
@@ -165,6 +171,10 @@ type Command struct {
 	appliedFlags []Flag
 	// flags that have been set
 	setFlags map[Flag]struct{}
+	// flags set with Command.Set before the next run
+	pendingFlags []pendingFlagSet
+	// whether the command is currently executing
+	running bool
 	// The parent of this command. This value will be nil for the
 	// command at the root of the graph.
 	parent *Command
@@ -627,10 +637,44 @@ func (cmd *Command) setMultiValueParsingConfig(f Flag) {
 func (cmd *Command) Set(name, value string) error {
 	if f := cmd.lookupFlag(name); f != nil {
 		cmd.setMultiValueParsingConfig(f)
-		return f.Set(name, value)
+		if err := f.Set(name, value); err != nil {
+			return err
+		}
+		if !cmd.running {
+			cmd.pendingFlags = append(cmd.pendingFlags, pendingFlagSet{
+				flag:  f,
+				name:  name,
+				value: value,
+			})
+		}
+		if cmd.setFlags == nil {
+			cmd.setFlags = map[Flag]struct{}{}
+		}
+		cmd.setFlags[f] = struct{}{}
+		return nil
 	}
 
 	return fmt.Errorf("no such flag -%s", name)
+}
+
+// applyPendingFlagSets applies values set with Command.Set before this run.
+// A value parsed from the command line wins over one set in code; otherwise
+// the code value is treated as explicit input and suppresses source fallbacks.
+func (cmd *Command) applyPendingFlagSets() ([]Flag, error) {
+	pending := cmd.pendingFlags
+	cmd.pendingFlags = nil
+
+	var applied []Flag
+	for _, p := range pending {
+		if p.flag.IsSet() {
+			continue
+		}
+		if err := p.flag.Set(p.name, p.value); err != nil {
+			return applied, err
+		}
+		applied = append(applied, p.flag)
+	}
+	return applied, nil
 }
 
 // IsSet determines if the flag was actually set

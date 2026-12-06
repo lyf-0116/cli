@@ -64,6 +64,9 @@ func (bif *BoolWithInverseFlag) IsSet() bool {
 }
 
 func (bif *BoolWithInverseFlag) Get() any {
+	if bif.value == nil {
+		return bif.Value
+	}
 	return bif.value.Get()
 }
 
@@ -136,6 +139,12 @@ func (bif *BoolWithInverseFlag) PostParse() error {
 }
 
 func (bif *BoolWithInverseFlag) Set(name, val string) error {
+	if !bif.applied {
+		if err := bif.PreParse(); err != nil {
+			return err
+		}
+	}
+
 	// A value from Sources is only a fallback, so a value set afterwards
 	// replaces it (see FlagBase.Set).
 	if bif.fromSource {

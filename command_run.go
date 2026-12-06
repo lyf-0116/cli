@@ -101,6 +101,10 @@ func (cmd *Command) Run(ctx context.Context, osArgs []string) (deferErr error) {
 
 func (cmd *Command) run(ctx context.Context, osArgs []string) (_ context.Context, deferErr error) {
 	tracef("running with arguments %[1]q (cmd=%[2]q)", osArgs, cmd.Name)
+	cmd.running = true
+	defer func() {
+		cmd.running = false
+	}()
 	cmd.setupDefaults(osArgs)
 
 	// Validate StopOnNthArg
@@ -168,6 +172,8 @@ func (cmd *Command) run(ctx context.Context, osArgs []string) (_ context.Context
 
 	if cmd.SkipFlagParsing {
 		tracef("skipping flag parsing (cmd=%[1]q)", cmd.Name)
+		clear(cmd.setFlags)
+		cmd.appliedFlags = cmd.allFlags()
 		cmd.parsedArgs = args
 	} else {
 		cmd.parsedArgs, err = cmd.parseFlags(args)
@@ -237,6 +243,11 @@ func (cmd *Command) run(ctx context.Context, osArgs []string) (_ context.Context
 		return ctx, nil
 	}
 
+	pendingFlags, err := cmd.applyPendingFlagSets()
+	if err != nil {
+		return ctx, fmt.Errorf("invalid value for flag set in code: %w", err)
+	}
+
 	for _, flag := range cmd.allFlags() {
 		cmd.setMultiValueParsingConfig(flag)
 		isSet := flag.IsSet()
@@ -247,6 +258,12 @@ func (cmd *Command) run(ctx context.Context, osArgs []string) (_ context.Context
 		if !isSet && flag.IsSet() {
 			cmd.setFlags[flag] = struct{}{}
 		}
+	}
+	for _, flag := range pendingFlags {
+		if cmd.setFlags == nil {
+			cmd.setFlags = map[Flag]struct{}{}
+		}
+		cmd.setFlags[flag] = struct{}{}
 	}
 
 	if cmd.After != nil && !cmd.Root().shellCompletion {
@@ -346,8 +363,6 @@ func (cmd *Command) run(ctx context.Context, osArgs []string) (_ context.Context
 	// First, resolve the chain of nested commands up to the parent.
 	cmdChain := commandChain(cmd)
 
-	printDeprecationWarnings(cmdChain)
-
 	// Run ArgValidator from the nearest ancestor that sets one.
 	if validator := findArgValidator(cmd); validator != nil {
 		if err := validator(ctx, cmd); err != nil {
@@ -361,6 +376,10 @@ func (cmd *Command) run(ctx context.Context, osArgs []string) (_ context.Context
 		deferErr = err
 		return ctx, deferErr
 	}
+
+	// A Before hook can set a flag with Command.Set, so warn only after it
+	// has had a chance to run.
+	printDeprecationWarnings(cmdChain)
 
 	// Run flag actions in order.
 	// These take a context, so this has to happen after Before actions.
