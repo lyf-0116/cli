@@ -29,6 +29,26 @@ At the end, an array of commands concatenated from all plugins is passed on to t
 
 Also, you can provide your own configuration by creating a `react-native.config.js` file in the root of the project, which overrides the configuration from plugins.
 
+### Deterministic command ownership
+
+When more than one source registers a command with the same name, the winner is
+decided by a fixed precedence that never depends on the order in which
+packages are scanned or installed:
+
+1. commands declared in the project's own `react-native.config.js`;
+2. commands contributed by plugin dependencies, where the lexicographically
+   greatest package name wins on a tie;
+3. built-in commands bundled with the CLI.
+
+Command identity is the first whitespace-separated token of the name, so
+`my-command <arg>` and `my-command [arg]` are treated as the same command and
+reduced to a single registration. The relative order of distinct commands is
+stable: installing an additional plugin cannot reorder the commands provided by
+previously installed plugins. Whenever a collision is reduced, a warning lists
+every source involved and the winning source. The same resolver produces both
+the `config` command output and the commands actually registered, so the two
+stay identical entry by entry.
+
 > See [`healthChecks`](./healthChecks.md) for information on how plugins can provide additional health checks for `npx react-native doctor`.
 
 ## Command interface

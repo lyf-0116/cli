@@ -605,3 +605,181 @@ test('should convert project sourceDir relative path to absolute', async () => {
     path.join(DIR, androidProjectDir),
   );
 });
+
+test('command ownership and ordering stay stable regardless of dependency scan order', async () => {
+  DIR = getTempDirectory('config_test_deterministic_commands');
+
+  const pluginNames = [
+    'react-native-plugin-a',
+    'react-native-plugin-b',
+    'react-native-plugin-c',
+    'react-native-plugin-d',
+  ];
+
+  const files: Record<string, string> = {
+    'react-native.config.js': 'module.exports = { reactNativePath: "." }',
+  };
+
+  pluginNames.forEach((pluginName) => {
+    files[`node_modules/${pluginName}/package.json`] = '{}';
+  });
+
+  // Two plugins claim the same command. One fully replaces it, the other one
+  // only contributes additional options to a distinct command.
+  files[
+    'node_modules/react-native-plugin-a/react-native.config.js'
+  ] = `module.exports = {
+    commands: [
+      {name: 'shared-command', func: () => undefined, description: 'A'},
+      {name: 'alpha-command', func: () => undefined},
+    ],
+    healthChecks: [],
+  }`;
+  files[
+    'node_modules/react-native-plugin-b/react-native.config.js'
+  ] = `module.exports = {
+    commands: [
+      {
+        name: 'shared-command',
+        func: () => undefined,
+        description: 'B',
+        options: [{name: '--extra', description: 'added by B'}],
+      },
+      {name: 'beta-command', func: () => undefined},
+    ],
+    healthChecks: [],
+  }`;
+  files[
+    'node_modules/react-native-plugin-c/react-native.config.js'
+  ] = `module.exports = {
+    commands: [{name: 'gamma-command', func: () => undefined}],
+    healthChecks: [],
+  }`;
+  files[
+    'node_modules/react-native-plugin-d/react-native.config.js'
+  ] = `module.exports = {
+    commands: [
+      {name: 'delta-command <required>', func: () => undefined},
+      {name: 'delta-command [optional]', func: () => undefined},
+    ],
+    healthChecks: [],
+  }`;
+
+  const serialize = (config: Awaited<ReturnType<typeof loadConfigAsync>>) =>
+    JSON.stringify(
+      config.commands.map((command) => ({
+        name: command.name,
+        description: command.description ?? null,
+        options: (command.options || []).map((option) => option.name),
+      })),
+    );
+
+  const permutations: string[][] = [];
+  const shuffled = [...pluginNames];
+  for (let attempt = 0; attempt < 20; attempt += 1) {
+    for (let index = shuffled.length - 1; index > 0; index -= 1) {
+      const swapIndex = Math.floor(Math.random() * (index + 1));
+      [shuffled[index], shuffled[swapIndex]] = [
+        shuffled[swapIndex],
+        shuffled[index],
+      ];
+    }
+    permutations.push([...shuffled]);
+  }
+
+  let reference = '';
+
+  for (const order of permutations) {
+    cleanup(DIR);
+    writeFiles(DIR, {
+      ...files,
+      'package.json': JSON.stringify({
+        dependencies: Object.fromEntries(order.map((name) => [name, '0.0.1'])),
+      }),
+    });
+
+    const asyncConfig = await loadConfigAsync({projectRoot: DIR});
+    const syncConfig = loadConfig({projectRoot: DIR});
+
+    const serializedAsync = serialize(asyncConfig);
+    const serializedSync = serialize(syncConfig);
+
+    if (!reference) {
+      reference = serializedAsync;
+    }
+
+    // Sync and async loading must agree, and every shuffled reinstall must
+    // produce the exact same merged result.
+    expect(serializedAsync).toBe(reference);
+    expect(serializedSync).toBe(reference);
+  }
+
+  const referenceConfig = await loadConfigAsync({projectRoot: DIR});
+  const names = referenceConfig.commands.map((command) => command.name);
+
+  // Lexicographically greatest source (plugin-b) deterministically owns the
+  // collision, including its extra option.
+  const shared = referenceConfig.commands.find(
+    (command) => command.name === 'shared-command',
+  );
+  expect(shared?.description).toBe('B');
+  expect(shared?.options?.map((option) => option.name)).toEqual(['--extra']);
+
+  // Commands differing only by arguments collapse to one registration.
+  const deltaCommands = referenceConfig.commands.filter((command) =>
+    command.name.startsWith('delta-command'),
+  );
+  expect(deltaCommands).toHaveLength(1);
+
+  // Distinct commands keep a stable first-seen ordering.
+  expect(names).toEqual([
+    'shared-command',
+    'alpha-command',
+    'beta-command',
+    'gamma-command',
+    'delta-command [optional]',
+  ]);
+});
+
+test('reports every source claiming the same platform without dropping either silently', async () => {
+  DIR = getTempDirectory('config_test_platform_collision');
+  writeFiles(DIR, {
+    'react-native.config.js': 'module.exports = { reactNativePath: "." }',
+    'node_modules/react-native-first/package.json': '{}',
+    'node_modules/react-native-first/react-native.config.js': `
+      module.exports = {
+        platforms: {
+          custom: {projectConfig: () => ({}), dependencyConfig: () => null},
+        },
+      };
+    `,
+    'node_modules/react-native-second/package.json': '{}',
+    'node_modules/react-native-second/react-native.config.js': `
+      module.exports = {
+        platforms: {
+          custom: {projectConfig: () => ({}), dependencyConfig: () => null},
+        },
+      };
+    `,
+    'package.json': `{
+      "dependencies": {
+        "react-native-first": "0.0.1",
+        "react-native-second": "0.0.1"
+      }
+    }`,
+  });
+
+  const config = await loadConfigAsync({projectRoot: DIR});
+
+  // The platform is still present, i.e. nothing was silently dropped.
+  expect(Object.keys(config.platforms)).toContain('custom');
+
+  const platformWarnings = spy.mock.calls
+    .map((call) => call[0])
+    .filter((message: string) => message.includes("Platform 'custom'"));
+
+  expect(platformWarnings).toHaveLength(1);
+  expect(platformWarnings[0]).toContain('react-native-first');
+  expect(platformWarnings[0]).toContain('react-native-second');
+  expect(platformWarnings[0]).toContain("'react-native-second'");
+});

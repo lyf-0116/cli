@@ -20,5 +20,8 @@ export default function findDependencies(root: string): Array<string> {
     ...Object.keys(pjson.devDependencies || {}),
   ]);
 
-  return Array.from(deps);
+  // A stable, scan-independent order is required so that merging plugin
+  // configs (commands, platforms, health checks) yields the same result on
+  // every machine and every reinstall, regardless of package manager layout.
+  return Array.from(deps).sort();
 }

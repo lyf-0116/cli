@@ -1,4 +1,9 @@
-import loadConfig, {loadConfigAsync} from '@react-native-community/cli-config';
+import loadConfig, {
+  loadConfigAsync,
+  resolveCommands,
+  CommandSourceRank,
+  BUILT_IN_COMMAND_SOURCE,
+} from '@react-native-community/cli-config';
 import {CLIError, logger} from '@react-native-community/cli-tools';
 import type {
   Command,
@@ -250,14 +255,25 @@ async function setupAndRun(platformName?: string) {
 
     logger.enable();
 
-    const commands: Record<string, Command> = {};
+    // Reduce overridden commands with the same deterministic resolver that
+    // produced `config.commands`, so the registered commands match the
+    // `config` output entry by entry (identity, ownership and order).
+    const commands = resolveCommands([
+      {
+        commands: projectCommands,
+        rank: CommandSourceRank.BuiltIn,
+        source: BUILT_IN_COMMAND_SOURCE,
+      },
+      {
+        commands: config.commands,
+        // Dependency and project commands are already resolved inside the
+        // config; keep them above the built-in layer.
+        rank: CommandSourceRank.Project,
+        source: 'config',
+      },
+    ]);
 
-    // Reduce overridden commands before registering
-    for (const command of [...projectCommands, ...config.commands]) {
-      commands[command.name] = command;
-    }
-
-    for (const command of Object.values(commands)) {
+    for (const command of commands) {
       attachCommand(command, config);
     }
 
