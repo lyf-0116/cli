@@ -94,12 +94,26 @@ outer:
 // Run is the entry point to the command graph. The positional
 // arguments are parsed according to the Flag and Command
 // definitions and the matching Action functions are run.
-func (cmd *Command) Run(ctx context.Context, osArgs []string) (deferErr error) {
-	_, deferErr = cmd.run(ctx, osArgs)
-	return deferErr
+func (cmd *Command) Run(ctx context.Context, osArgs []string) error {
+	lc := newRunLifecycle(ctx)
+	defer lc.Close()
+
+	retCtx, err := cmd.run(lc.Context(), lc, osArgs)
+
+	// Unified exit boundary: every Command.After finalizer on the chain has
+	// already run while the run unwound, each with a context that keeps the
+	// chain values but is no longer cancellable. Route the terminal error
+	// through the configured exit handler / exit-code mapping exactly once,
+	// so an ExitCoder still yields its code but process exit can no longer
+	// skip finalization.
+	err = lc.normalizeTerminalError(err)
+	if err != nil {
+		err = cmd.handleExitCoder(retCtx, err)
+	}
+	return err
 }
 
-func (cmd *Command) run(ctx context.Context, osArgs []string) (_ context.Context, deferErr error) {
+func (cmd *Command) run(ctx context.Context, lc *runLifecycle, osArgs []string) (_ context.Context, deferErr error) {
 	tracef("running with arguments %[1]q (cmd=%[2]q)", osArgs, cmd.Name)
 	cmd.setupDefaults(osArgs)
 
@@ -200,7 +214,6 @@ func (cmd *Command) run(ctx context.Context, osArgs []string) (_ context.Context
 		}
 		if cmd.OnUsageError != nil {
 			err = cmd.OnUsageError(ctx, cmd, err, cmd.parent != nil)
-			err = cmd.handleExitCoder(ctx, err)
 			return ctx, err
 		}
 		fmt.Fprintf(cmd.Root().ErrWriter, "Incorrect Usage: %s\n\n", err.Error())
@@ -254,9 +267,11 @@ func (cmd *Command) run(ctx context.Context, osArgs []string) (_ context.Context
 			if ctx.Value(helpShownKey{}) != nil {
 				return
 			}
-			if err := cmd.After(ctx, cmd); err != nil {
-				err = cmd.handleExitCoder(ctx, err)
-
+			// Finalization must not observe the canceled run context: the
+			// cleanup context preserves every value the chain accumulated
+			// (including values returned by nested commands) while dropping
+			// cancellation and deadline.
+			if err := cmd.After(cleanupContext(ctx), cmd); err != nil {
 				if deferErr != nil {
 					deferErr = newMultiError(deferErr, err)
 				} else {
@@ -308,7 +323,16 @@ func (cmd *Command) run(ctx context.Context, osArgs []string) (_ context.Context
 		// It is important that we overwrite the ctx variable in the current
 		// function so any defer'd functions use the new context returned
 		// from the sub command.
-		ctx, err = subCmd.run(ctx, cmd.Args().Slice())
+		ctx, err = subCmd.run(ctx, lc, cmd.Args().Slice())
+		return ctx, err
+	}
+
+	// A signal delivered while resolving the chain must stop here.
+	// Continuing into group checks, validators and the required-flag /
+	// argument checks would print usage noise and let a validation error
+	// own the exit code instead of the interruption. The After defer
+	// registered above still runs during return unwinding.
+	if err := lc.interruptError(); err != nil {
 		return ctx, err
 	}
 
@@ -351,7 +375,7 @@ func (cmd *Command) run(ctx context.Context, osArgs []string) (_ context.Context
 	// Run ArgValidator from the nearest ancestor that sets one.
 	if validator := findArgValidator(cmd); validator != nil {
 		if err := validator(ctx, cmd); err != nil {
-			deferErr = cmd.handleExitCoder(ctx, err)
+			deferErr = err
 			return ctx, deferErr
 		}
 	}
@@ -367,9 +391,16 @@ func (cmd *Command) run(ctx context.Context, osArgs []string) (_ context.Context
 	for _, cmd := range cmdChain {
 		tracef("running flag actions (cmd=%[1]q)", cmd.Name)
 		if err := cmd.runFlagActions(ctx); err != nil {
-			deferErr = cmd.handleExitCoder(ctx, err)
+			deferErr = err
 			return ctx, deferErr
 		}
+	}
+
+	// Do not run required-flag / required-argument checks after an
+	// interruption: the operator already asked the process to stop and the
+	// missing-parameter diagnostics would only mask the interrupt result.
+	if err := lc.interruptError(); err != nil {
+		return ctx, err
 	}
 
 	var requiredErr error
@@ -397,16 +428,21 @@ func (cmd *Command) run(ctx context.Context, osArgs []string) (_ context.Context
 				if cmd.OnUsageError != nil {
 					err = cmd.OnUsageError(ctx, cmd, err, cmd.parent != nil)
 				}
-				err = cmd.handleExitCoder(ctx, err)
 				return ctx, err
 			}
 		}
 		cmd.parsedArgs = &stringSliceArgs{v: rargs}
 	}
 
+	// A signal may arrive while argument parsing ran; honor it before the
+	// action starts rather than launching the long-running work.
+	if err := lc.interruptError(); err != nil {
+		return ctx, err
+	}
+
 	if err := cmd.Action(ctx, cmd); err != nil {
-		tracef("calling handleExitCoder with %[1]v (cmd=%[2]q)", err, cmd.Name)
-		deferErr = cmd.handleExitCoder(ctx, err)
+		tracef("action returned %[1]v (cmd=%[2]q); After finalizers run before exit dispatch", err, cmd.Name)
+		deferErr = err
 	}
 
 	tracef("returning deferErr (cmd=%[1]q) %[2]q", cmd.Name, deferErr)
@@ -478,7 +514,7 @@ func runBefore(ctx context.Context, cmdChain []*Command) (context.Context, error
 			continue
 		}
 		if bctx, err := cmd.Before(ctx, cmd); err != nil {
-			return ctx, cmd.handleExitCoder(ctx, err)
+			return ctx, err
 		} else if bctx != nil {
 			ctx = bctx
 		}

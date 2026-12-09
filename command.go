@@ -65,7 +65,14 @@ type Command struct {
 	// If a non-nil error is returned, no subcommands are run
 	Before BeforeFunc `json:"-"`
 	// An action to execute after any subcommands are run, but after the subcommand has finished
-	// It is run even if Action() panics
+	// It is run even if Action() panics, and it runs exactly once per command
+	// on the success, error and interrupt paths (including ExitCoder errors,
+	// whose exit code is dispatched only after finalization). The context
+	// passed to After keeps every value accumulated by the chain (including
+	// values returned by nested commands) but is detached from cancellation
+	// and deadlines, so cleanup such as closing connections, releasing
+	// leases, logging or alerting still works after a signal or failure.
+	// Help and shell-completion requests do not run After.
 	After AfterFunc `json:"-"`
 	// An action to validate arguments before the command is run. If non-nil, it
 	// is called before Before and Action. If the current command does not set

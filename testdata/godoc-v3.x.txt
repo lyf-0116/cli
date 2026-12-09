@@ -88,6 +88,12 @@ var DefaultAppComplete = DefaultRootCommandComplete
     DefaultRootCommandComplete.
 
 var DefaultInverseBoolPrefix = "no-"
+var ErrInterrupted = errors.New("cli: command run interrupted by signal")
+    ErrInterrupted is returned by a command run that was stopped by a
+    termination signal (SIGINT/SIGTERM). It is a plain error so the existing
+    exit-code mapping for ExitCoder values is untouched: an action that maps the
+    cancellation to its own ExitCoder still wins.
+
 var ErrWriter io.Writer = os.Stderr
     ErrWriter is used to write errors to the user. This can be anything
     implementing the io.Writer interface and defaults to os.Stderr.
@@ -464,6 +470,30 @@ type CategorizableFlag interface {
     CategorizableFlag is an interface that allows us to potentially use a flag
     in a categorized representation.
 
+type CleanupFunc func(context.Context) error
+    CleanupFunc is a finalization action: closing connections, releasing leases,
+    flushing logs or sending alerts.
+
+type CleanupOnce struct {
+	// Has unexported fields.
+}
+    CleanupOnce wraps a CleanupFunc so its body executes at most once per
+    CleanupOnce value.
+
+    It is the dedup primitive for deployments that migrated a manually invoked
+    cleanup (for example a defer inside an Action) onto the framework's unified
+    finalization hook: calling Run from both paths still releases every resource
+    exactly once. The function always receives the cancellation-free cleanup
+    context (see [cleanupContext]), so logging and alerting keep working after
+    an interrupt.
+
+func NewCleanupOnce(fn CleanupFunc) *CleanupOnce
+    NewCleanupOnce wraps fn for exactly-once execution.
+
+func (c *CleanupOnce) Run(ctx context.Context) error
+    Run executes the wrapped cleanup on the first call and returns its error.
+    Subsequent calls are no-ops and return the error from the first execution.
+
 type Command struct {
 	// The name of the command
 	Name string `json:"name"`
@@ -509,7 +539,14 @@ type Command struct {
 	// If a non-nil error is returned, no subcommands are run
 	Before BeforeFunc `json:"-"`
 	// An action to execute after any subcommands are run, but after the subcommand has finished
-	// It is run even if Action() panics
+	// It is run even if Action() panics, and it runs exactly once per command
+	// on the success, error and interrupt paths (including ExitCoder errors,
+	// whose exit code is dispatched only after finalization). The context
+	// passed to After keeps every value accumulated by the chain (including
+	// values returned by nested commands) but is detached from cancellation
+	// and deadlines, so cleanup such as closing connections, releasing
+	// leases, logging or alerting still works after a signal or failure.
+	// Help and shell-completion requests do not run After.
 	After AfterFunc `json:"-"`
 	// An action to validate arguments before the command is run. If non-nil, it
 	// is called before Before and Action. If the current command does not set
@@ -752,7 +789,7 @@ func (cmd *Command) Path() []string
 func (cmd *Command) Root() *Command
     Root returns the Command at the root of the graph
 
-func (cmd *Command) Run(ctx context.Context, osArgs []string) (deferErr error)
+func (cmd *Command) Run(ctx context.Context, osArgs []string) error
     Run is the entry point to the command graph. The positional arguments are
     parsed according to the Flag and Command definitions and the matching Action
     functions are run.

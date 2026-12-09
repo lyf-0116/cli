@@ -1,0 +1,1812 @@
+{
+  "rounds": 5,
+  "cases": [
+    {
+      "case": "success",
+      "rc": 0,
+      "done": {
+        "inspect": 1,
+        "root": 1
+      }
+    },
+    {
+      "case": "interrupt-before-required",
+      "rc": 130,
+      "latency_ms": 3.600721996917855,
+      "done": {
+        "precheck": 1,
+        "root": 1
+      }
+    },
+    {
+      "case": "interrupt-action",
+      "rc": 130,
+      "latency_ms": 3.6486579992924817,
+      "done": {
+        "release": 1,
+        "root": 1
+      }
+    },
+    {
+      "case": "interrupt-cleanup",
+      "rc": 130,
+      "latency_ms": 65.08610300079454,
+      "done": {
+        "cleanupstage": 1,
+        "root": 1
+      }
+    },
+    {
+      "case": "success",
+      "rc": 0,
+      "done": {
+        "inspect": 1,
+        "root": 1
+      }
+    },
+    {
+      "case": "interrupt-before-required",
+      "rc": 130,
+      "latency_ms": 3.5445839966996573,
+      "done": {
+        "precheck": 1,
+        "root": 1
+      }
+    },
+    {
+      "case": "interrupt-action",
+      "rc": 130,
+      "latency_ms": 3.6209509999025613,
+      "done": {
+        "release": 1,
+        "root": 1
+      }
+    },
+    {
+      "case": "interrupt-cleanup",
+      "rc": 130,
+      "latency_ms": 64.78658400010318,
+      "done": {
+        "cleanupstage": 1,
+        "root": 1
+      }
+    },
+    {
+      "case": "success",
+      "rc": 0,
+      "done": {
+        "inspect": 1,
+        "root": 1
+      }
+    },
+    {
+      "case": "interrupt-before-required",
+      "rc": 130,
+      "latency_ms": 3.3916339962161146,
+      "done": {
+        "precheck": 1,
+        "root": 1
+      }
+    },
+    {
+      "case": "interrupt-action",
+      "rc": 130,
+      "latency_ms": 3.398094995645806,
+      "done": {
+        "release": 1,
+        "root": 1
+      }
+    },
+    {
+      "case": "interrupt-cleanup",
+      "rc": 130,
+      "latency_ms": 64.66054100019392,
+      "done": {
+        "cleanupstage": 1,
+        "root": 1
+      }
+    },
+    {
+      "case": "success",
+      "rc": 0,
+      "done": {
+        "inspect": 1,
+        "root": 1
+      }
+    },
+    {
+      "case": "interrupt-before-required",
+      "rc": 130,
+      "latency_ms": 3.813493996858597,
+      "done": {
+        "precheck": 1,
+        "root": 1
+      }
+    },
+    {
+      "case": "interrupt-action",
+      "rc": 130,
+      "latency_ms": 3.849643995636143,
+      "done": {
+        "release": 1,
+        "root": 1
+      }
+    },
+    {
+      "case": "interrupt-cleanup",
+      "rc": 130,
+      "latency_ms": 64.46279100055108,
+      "done": {
+        "cleanupstage": 1,
+        "root": 1
+      }
+    },
+    {
+      "case": "success",
+      "rc": 0,
+      "done": {
+        "inspect": 1,
+        "root": 1
+      }
+    },
+    {
+      "case": "interrupt-before-required",
+      "rc": 130,
+      "latency_ms": 3.518732999509666,
+      "done": {
+        "precheck": 1,
+        "root": 1
+      }
+    },
+    {
+      "case": "interrupt-action",
+      "rc": 130,
+      "latency_ms": 3.5483739993651398,
+      "done": {
+        "release": 1,
+        "root": 1
+      }
+    },
+    {
+      "case": "interrupt-cleanup",
+      "rc": 130,
+      "latency_ms": 64.57077999948524,
+      "done": {
+        "cleanupstage": 1,
+        "root": 1
+      }
+    }
+  ],
+  "metrics": {
+    "rss_kb": 4352,
+    "rss_mb": 4.25
+  },
+  "failures": [],
+  "checks": [
+    {
+      "check": "r1-success rc=0",
+      "ok": true,
+      "detail": "rc=0"
+    },
+    {
+      "check": "r1-success cleanup exactly once each",
+      "ok": true,
+      "detail": "done={'inspect': 1, 'root': 1}"
+    },
+    {
+      "check": "r1-success cleanup ctx/values usable",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "case": "success",
+      "rc": 0,
+      "elapsed_ms": 9.2,
+      "cleanup_done": {
+        "inspect": 1,
+        "root": 1
+      }
+    },
+    {
+      "check": "r1-failure-plain rc=1",
+      "ok": true,
+      "detail": "rc=1"
+    },
+    {
+      "check": "r1-failure-plain cleanup exactly once",
+      "ok": true,
+      "detail": "done={'inspect': 1, 'root': 1}"
+    },
+    {
+      "check": "r1-failure-plain cleanup ctx/values usable",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "case": "failure-plain",
+      "rc": 1,
+      "elapsed_ms": 9.2,
+      "cleanup_done": {
+        "inspect": 1,
+        "root": 1
+      }
+    },
+    {
+      "check": "r1-failure-exit7 maps to code 7",
+      "ok": true,
+      "detail": "rc=7"
+    },
+    {
+      "check": "r1-failure-exit7 message printed",
+      "ok": true,
+      "detail": "inspect coded failure (code 7)"
+    },
+    {
+      "check": "r1-failure-exit7 cleanup ran before exit",
+      "ok": true,
+      "detail": "done={'inspect': 1, 'root': 1}"
+    },
+    {
+      "case": "failure-exit7",
+      "rc": 7,
+      "elapsed_ms": 8.8,
+      "cleanup_done": {
+        "inspect": 1,
+        "root": 1
+      }
+    },
+    {
+      "check": "r1-interrupt-before-required graceful exit (130)",
+      "ok": true,
+      "detail": "rc=130 stderr=''"
+    },
+    {
+      "check": "r1-interrupt-before-required no missing-param noise",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "r1-interrupt-before-required action never ran",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "r1-interrupt-before-required cleanup once each",
+      "ok": true,
+      "detail": "done={'precheck': 1, 'root': 1}"
+    },
+    {
+      "check": "r1-interrupt-before-required cleanup ctx/values usable",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "r1-interrupt-before-required latency <= 200ms",
+      "ok": true,
+      "detail": "latency=3.6ms"
+    },
+    {
+      "case": "interrupt-before-required",
+      "rc": 130,
+      "elapsed_ms": 9.7,
+      "signal_latency_ms": 3.6,
+      "cleanup_done": {
+        "precheck": 1,
+        "root": 1
+      },
+      "latency_ms": 3.600721996917855
+    },
+    {
+      "check": "r1-interrupt-action graceful exit (130)",
+      "ok": true,
+      "detail": "rc=130 stderr=''"
+    },
+    {
+      "check": "r1-interrupt-action action observed cancellation",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "r1-interrupt-action cleanup once each",
+      "ok": true,
+      "detail": "done={'release': 1, 'root': 1}"
+    },
+    {
+      "check": "r1-interrupt-action parent/child values + live ctx in cleanup",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "r1-interrupt-action latency <= 200ms",
+      "ok": true,
+      "detail": "latency=3.6ms"
+    },
+    {
+      "case": "interrupt-action",
+      "rc": 130,
+      "elapsed_ms": 9.5,
+      "signal_latency_ms": 3.6,
+      "cleanup_done": {
+        "release": 1,
+        "root": 1
+      },
+      "latency_ms": 3.6486579992924817
+    },
+    {
+      "check": "r1-interrupt-cleanup graceful exit (130)",
+      "ok": true,
+      "detail": "rc=130 stderr=''"
+    },
+    {
+      "check": "r1-interrupt-cleanup finished exactly once",
+      "ok": true,
+      "detail": "done={'cleanupstage': 1, 'root': 1}"
+    },
+    {
+      "check": "r1-interrupt-cleanup signal landed inside cleanup window",
+      "ok": true,
+      "detail": "start=1796783807388883945 send=1796783807390697384 done=1796783807429564427 send-before-done=True"
+    },
+    {
+      "check": "r1-interrupt-cleanup cleanup ctx not canceled",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "r1-interrupt-cleanup latency <= 200ms",
+      "ok": true,
+      "detail": "latency=65.1ms"
+    },
+    {
+      "case": "interrupt-cleanup",
+      "rc": 130,
+      "elapsed_ms": 74.1,
+      "signal_latency_ms": 65.1,
+      "cleanup_done": {
+        "cleanupstage": 1,
+        "root": 1
+      },
+      "latency_ms": 65.08610300079454,
+      "ordering": "start=1796783807388883945 send=1796783807390697384 done=1796783807429564427 send-before-done=True"
+    },
+    {
+      "check": "r1-legacy legacy-release old-path cleanup exactly once",
+      "ok": true,
+      "detail": "rc=0 expected=0 done={'legacy-release': 1, 'root': 1} calls={'legacy-release': 1, 'root': 1}"
+    },
+    {
+      "case": "legacy-release",
+      "rc": 0,
+      "elapsed_ms": 17.8,
+      "cleanup_done": {
+        "legacy-release": 1,
+        "root": 1
+      },
+      "calls": {
+        "legacy-release": 1,
+        "root": 1
+      }
+    },
+    {
+      "check": "r1-legacy legacy-release-fail old-path cleanup exactly once",
+      "ok": true,
+      "detail": "rc=1 expected=1 done={'legacy-release': 1, 'root': 1} calls={'legacy-release': 1, 'root': 1}"
+    },
+    {
+      "case": "legacy-release-fail",
+      "rc": 1,
+      "elapsed_ms": 9.9,
+      "cleanup_done": {
+        "legacy-release": 1,
+        "root": 1
+      },
+      "calls": {
+        "legacy-release": 1,
+        "root": 1
+      }
+    },
+    {
+      "check": "r1-legacy legacy-inspect old-path cleanup exactly once",
+      "ok": true,
+      "detail": "rc=0 expected=0 done={'legacy-inspect': 1, 'root': 1} calls={'legacy-inspect': 1, 'root': 1}"
+    },
+    {
+      "case": "legacy-inspect",
+      "rc": 0,
+      "elapsed_ms": 17.7,
+      "cleanup_done": {
+        "legacy-inspect": 1,
+        "root": 1
+      },
+      "calls": {
+        "legacy-inspect": 1,
+        "root": 1
+      }
+    },
+    {
+      "check": "r1-legacy legacy-inspect-fail old-path cleanup exactly once",
+      "ok": true,
+      "detail": "rc=1 expected=1 done={'legacy-inspect': 1, 'root': 1} calls={'legacy-inspect': 1, 'root': 1}"
+    },
+    {
+      "case": "legacy-inspect-fail",
+      "rc": 1,
+      "elapsed_ms": 8.6,
+      "cleanup_done": {
+        "legacy-inspect": 1,
+        "root": 1
+      },
+      "calls": {
+        "legacy-inspect": 1,
+        "root": 1
+      }
+    },
+    {
+      "check": "r1-legacy legacy-audit-fail old-path cleanup exactly once",
+      "ok": true,
+      "detail": "rc=1 expected=1 done={'legacy-audit': 1, 'root': 1} calls={'legacy-audit': 1, 'root': 1}"
+    },
+    {
+      "case": "legacy-audit-fail",
+      "rc": 1,
+      "elapsed_ms": 17.2,
+      "cleanup_done": {
+        "legacy-audit": 1,
+        "root": 1
+      },
+      "calls": {
+        "legacy-audit": 1,
+        "root": 1
+      }
+    },
+    {
+      "check": "r1-trap mixed path releases once",
+      "ok": true,
+      "detail": "rc=0 done={'trap-old-unified': 1, 'root': 1} calls={'trap-old-unified': 2, 'root': 1}"
+    },
+    {
+      "case": "trap-mixed",
+      "rc": 0,
+      "elapsed_ms": 18.4,
+      "cleanup_done": {
+        "trap-old-unified": 1,
+        "root": 1
+      },
+      "calls": {
+        "trap-old-unified": 2,
+        "root": 1
+      }
+    },
+    {
+      "check": "r1-help-root no cleanup",
+      "ok": true,
+      "detail": "rc=0 cleanup_events=0"
+    },
+    {
+      "case": "help-root",
+      "rc": 0,
+      "elapsed_ms": 17.9
+    },
+    {
+      "check": "r1-help-release no cleanup",
+      "ok": true,
+      "detail": "rc=0 cleanup_events=0"
+    },
+    {
+      "case": "help-release",
+      "rc": 0,
+      "elapsed_ms": 17.4
+    },
+    {
+      "check": "r1-completion no cleanup but ran",
+      "ok": true,
+      "detail": "rc=0 cleanup=0 comp_ran=True"
+    },
+    {
+      "case": "completion",
+      "rc": 0,
+      "elapsed_ms": 18.6
+    },
+    {
+      "check": "r2-success rc=0",
+      "ok": true,
+      "detail": "rc=0"
+    },
+    {
+      "check": "r2-success cleanup exactly once each",
+      "ok": true,
+      "detail": "done={'inspect': 1, 'root': 1}"
+    },
+    {
+      "check": "r2-success cleanup ctx/values usable",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "case": "success",
+      "rc": 0,
+      "elapsed_ms": 9.6,
+      "cleanup_done": {
+        "inspect": 1,
+        "root": 1
+      }
+    },
+    {
+      "check": "r2-failure-plain rc=1",
+      "ok": true,
+      "detail": "rc=1"
+    },
+    {
+      "check": "r2-failure-plain cleanup exactly once",
+      "ok": true,
+      "detail": "done={'inspect': 1, 'root': 1}"
+    },
+    {
+      "check": "r2-failure-plain cleanup ctx/values usable",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "case": "failure-plain",
+      "rc": 1,
+      "elapsed_ms": 9.0,
+      "cleanup_done": {
+        "inspect": 1,
+        "root": 1
+      }
+    },
+    {
+      "check": "r2-failure-exit7 maps to code 7",
+      "ok": true,
+      "detail": "rc=7"
+    },
+    {
+      "check": "r2-failure-exit7 message printed",
+      "ok": true,
+      "detail": "inspect coded failure (code 7)"
+    },
+    {
+      "check": "r2-failure-exit7 cleanup ran before exit",
+      "ok": true,
+      "detail": "done={'inspect': 1, 'root': 1}"
+    },
+    {
+      "case": "failure-exit7",
+      "rc": 7,
+      "elapsed_ms": 9.2,
+      "cleanup_done": {
+        "inspect": 1,
+        "root": 1
+      }
+    },
+    {
+      "check": "r2-interrupt-before-required graceful exit (130)",
+      "ok": true,
+      "detail": "rc=130 stderr=''"
+    },
+    {
+      "check": "r2-interrupt-before-required no missing-param noise",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "r2-interrupt-before-required action never ran",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "r2-interrupt-before-required cleanup once each",
+      "ok": true,
+      "detail": "done={'precheck': 1, 'root': 1}"
+    },
+    {
+      "check": "r2-interrupt-before-required cleanup ctx/values usable",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "r2-interrupt-before-required latency <= 200ms",
+      "ok": true,
+      "detail": "latency=3.5ms"
+    },
+    {
+      "case": "interrupt-before-required",
+      "rc": 130,
+      "elapsed_ms": 9.5,
+      "signal_latency_ms": 3.5,
+      "cleanup_done": {
+        "precheck": 1,
+        "root": 1
+      },
+      "latency_ms": 3.5445839966996573
+    },
+    {
+      "check": "r2-interrupt-action graceful exit (130)",
+      "ok": true,
+      "detail": "rc=130 stderr=''"
+    },
+    {
+      "check": "r2-interrupt-action action observed cancellation",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "r2-interrupt-action cleanup once each",
+      "ok": true,
+      "detail": "done={'release': 1, 'root': 1}"
+    },
+    {
+      "check": "r2-interrupt-action parent/child values + live ctx in cleanup",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "r2-interrupt-action latency <= 200ms",
+      "ok": true,
+      "detail": "latency=3.6ms"
+    },
+    {
+      "case": "interrupt-action",
+      "rc": 130,
+      "elapsed_ms": 9.7,
+      "signal_latency_ms": 3.6,
+      "cleanup_done": {
+        "release": 1,
+        "root": 1
+      },
+      "latency_ms": 3.6209509999025613
+    },
+    {
+      "check": "r2-interrupt-cleanup graceful exit (130)",
+      "ok": true,
+      "detail": "rc=130 stderr=''"
+    },
+    {
+      "check": "r2-interrupt-cleanup finished exactly once",
+      "ok": true,
+      "detail": "done={'cleanupstage': 1, 'root': 1}"
+    },
+    {
+      "check": "r2-interrupt-cleanup signal landed inside cleanup window",
+      "ok": true,
+      "detail": "start=1796783807659341320 send=1796783807661225617 done=1796783807700324891 send-before-done=True"
+    },
+    {
+      "check": "r2-interrupt-cleanup cleanup ctx not canceled",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "r2-interrupt-cleanup latency <= 200ms",
+      "ok": true,
+      "detail": "latency=64.8ms"
+    },
+    {
+      "case": "interrupt-cleanup",
+      "rc": 130,
+      "elapsed_ms": 73.7,
+      "signal_latency_ms": 64.8,
+      "cleanup_done": {
+        "cleanupstage": 1,
+        "root": 1
+      },
+      "latency_ms": 64.78658400010318,
+      "ordering": "start=1796783807659341320 send=1796783807661225617 done=1796783807700324891 send-before-done=True"
+    },
+    {
+      "check": "r2-legacy legacy-release old-path cleanup exactly once",
+      "ok": true,
+      "detail": "rc=0 expected=0 done={'legacy-release': 1, 'root': 1} calls={'legacy-release': 1, 'root': 1}"
+    },
+    {
+      "case": "legacy-release",
+      "rc": 0,
+      "elapsed_ms": 9.2,
+      "cleanup_done": {
+        "legacy-release": 1,
+        "root": 1
+      },
+      "calls": {
+        "legacy-release": 1,
+        "root": 1
+      }
+    },
+    {
+      "check": "r2-legacy legacy-release-fail old-path cleanup exactly once",
+      "ok": true,
+      "detail": "rc=1 expected=1 done={'legacy-release': 1, 'root': 1} calls={'legacy-release': 1, 'root': 1}"
+    },
+    {
+      "case": "legacy-release-fail",
+      "rc": 1,
+      "elapsed_ms": 9.2,
+      "cleanup_done": {
+        "legacy-release": 1,
+        "root": 1
+      },
+      "calls": {
+        "legacy-release": 1,
+        "root": 1
+      }
+    },
+    {
+      "check": "r2-legacy legacy-inspect old-path cleanup exactly once",
+      "ok": true,
+      "detail": "rc=0 expected=0 done={'legacy-inspect': 1, 'root': 1} calls={'legacy-inspect': 1, 'root': 1}"
+    },
+    {
+      "case": "legacy-inspect",
+      "rc": 0,
+      "elapsed_ms": 8.4,
+      "cleanup_done": {
+        "legacy-inspect": 1,
+        "root": 1
+      },
+      "calls": {
+        "legacy-inspect": 1,
+        "root": 1
+      }
+    },
+    {
+      "check": "r2-legacy legacy-inspect-fail old-path cleanup exactly once",
+      "ok": true,
+      "detail": "rc=1 expected=1 done={'legacy-inspect': 1, 'root': 1} calls={'legacy-inspect': 1, 'root': 1}"
+    },
+    {
+      "case": "legacy-inspect-fail",
+      "rc": 1,
+      "elapsed_ms": 8.7,
+      "cleanup_done": {
+        "legacy-inspect": 1,
+        "root": 1
+      },
+      "calls": {
+        "legacy-inspect": 1,
+        "root": 1
+      }
+    },
+    {
+      "check": "r2-legacy legacy-audit-fail old-path cleanup exactly once",
+      "ok": true,
+      "detail": "rc=1 expected=1 done={'legacy-audit': 1, 'root': 1} calls={'legacy-audit': 1, 'root': 1}"
+    },
+    {
+      "case": "legacy-audit-fail",
+      "rc": 1,
+      "elapsed_ms": 8.3,
+      "cleanup_done": {
+        "legacy-audit": 1,
+        "root": 1
+      },
+      "calls": {
+        "legacy-audit": 1,
+        "root": 1
+      }
+    },
+    {
+      "check": "r2-trap mixed path releases once",
+      "ok": true,
+      "detail": "rc=0 done={'trap-old-unified': 1, 'root': 1} calls={'trap-old-unified': 2, 'root': 1}"
+    },
+    {
+      "case": "trap-mixed",
+      "rc": 0,
+      "elapsed_ms": 8.4,
+      "cleanup_done": {
+        "trap-old-unified": 1,
+        "root": 1
+      },
+      "calls": {
+        "trap-old-unified": 2,
+        "root": 1
+      }
+    },
+    {
+      "check": "r2-help-root no cleanup",
+      "ok": true,
+      "detail": "rc=0 cleanup_events=0"
+    },
+    {
+      "case": "help-root",
+      "rc": 0,
+      "elapsed_ms": 8.4
+    },
+    {
+      "check": "r2-help-release no cleanup",
+      "ok": true,
+      "detail": "rc=0 cleanup_events=0"
+    },
+    {
+      "case": "help-release",
+      "rc": 0,
+      "elapsed_ms": 8.1
+    },
+    {
+      "check": "r2-completion no cleanup but ran",
+      "ok": true,
+      "detail": "rc=0 cleanup=0 comp_ran=True"
+    },
+    {
+      "case": "completion",
+      "rc": 0,
+      "elapsed_ms": 8.3
+    },
+    {
+      "check": "r3-success rc=0",
+      "ok": true,
+      "detail": "rc=0"
+    },
+    {
+      "check": "r3-success cleanup exactly once each",
+      "ok": true,
+      "detail": "done={'inspect': 1, 'root': 1}"
+    },
+    {
+      "check": "r3-success cleanup ctx/values usable",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "case": "success",
+      "rc": 0,
+      "elapsed_ms": 8.6,
+      "cleanup_done": {
+        "inspect": 1,
+        "root": 1
+      }
+    },
+    {
+      "check": "r3-failure-plain rc=1",
+      "ok": true,
+      "detail": "rc=1"
+    },
+    {
+      "check": "r3-failure-plain cleanup exactly once",
+      "ok": true,
+      "detail": "done={'inspect': 1, 'root': 1}"
+    },
+    {
+      "check": "r3-failure-plain cleanup ctx/values usable",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "case": "failure-plain",
+      "rc": 1,
+      "elapsed_ms": 8.9,
+      "cleanup_done": {
+        "inspect": 1,
+        "root": 1
+      }
+    },
+    {
+      "check": "r3-failure-exit7 maps to code 7",
+      "ok": true,
+      "detail": "rc=7"
+    },
+    {
+      "check": "r3-failure-exit7 message printed",
+      "ok": true,
+      "detail": "inspect coded failure (code 7)"
+    },
+    {
+      "check": "r3-failure-exit7 cleanup ran before exit",
+      "ok": true,
+      "detail": "done={'inspect': 1, 'root': 1}"
+    },
+    {
+      "case": "failure-exit7",
+      "rc": 7,
+      "elapsed_ms": 8.6,
+      "cleanup_done": {
+        "inspect": 1,
+        "root": 1
+      }
+    },
+    {
+      "check": "r3-interrupt-before-required graceful exit (130)",
+      "ok": true,
+      "detail": "rc=130 stderr=''"
+    },
+    {
+      "check": "r3-interrupt-before-required no missing-param noise",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "r3-interrupt-before-required action never ran",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "r3-interrupt-before-required cleanup once each",
+      "ok": true,
+      "detail": "done={'precheck': 1, 'root': 1}"
+    },
+    {
+      "check": "r3-interrupt-before-required cleanup ctx/values usable",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "r3-interrupt-before-required latency <= 200ms",
+      "ok": true,
+      "detail": "latency=3.4ms"
+    },
+    {
+      "case": "interrupt-before-required",
+      "rc": 130,
+      "elapsed_ms": 11.7,
+      "signal_latency_ms": 3.4,
+      "cleanup_done": {
+        "precheck": 1,
+        "root": 1
+      },
+      "latency_ms": 3.3916339962161146
+    },
+    {
+      "check": "r3-interrupt-action graceful exit (130)",
+      "ok": true,
+      "detail": "rc=130 stderr=''"
+    },
+    {
+      "check": "r3-interrupt-action action observed cancellation",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "r3-interrupt-action cleanup once each",
+      "ok": true,
+      "detail": "done={'release': 1, 'root': 1}"
+    },
+    {
+      "check": "r3-interrupt-action parent/child values + live ctx in cleanup",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "r3-interrupt-action latency <= 200ms",
+      "ok": true,
+      "detail": "latency=3.4ms"
+    },
+    {
+      "case": "interrupt-action",
+      "rc": 130,
+      "elapsed_ms": 9.0,
+      "signal_latency_ms": 3.4,
+      "cleanup_done": {
+        "release": 1,
+        "root": 1
+      },
+      "latency_ms": 3.398094995645806
+    },
+    {
+      "check": "r3-interrupt-cleanup graceful exit (130)",
+      "ok": true,
+      "detail": "rc=130 stderr=''"
+    },
+    {
+      "check": "r3-interrupt-cleanup finished exactly once",
+      "ok": true,
+      "detail": "done={'cleanupstage': 1, 'root': 1}"
+    },
+    {
+      "check": "r3-interrupt-cleanup signal landed inside cleanup window",
+      "ok": true,
+      "detail": "start=1796783807857364531 send=1796783807859196768 done=1796783807898132004 send-before-done=True"
+    },
+    {
+      "check": "r3-interrupt-cleanup cleanup ctx not canceled",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "r3-interrupt-cleanup latency <= 200ms",
+      "ok": true,
+      "detail": "latency=64.7ms"
+    },
+    {
+      "case": "interrupt-cleanup",
+      "rc": 130,
+      "elapsed_ms": 70.2,
+      "signal_latency_ms": 64.7,
+      "cleanup_done": {
+        "cleanupstage": 1,
+        "root": 1
+      },
+      "latency_ms": 64.66054100019392,
+      "ordering": "start=1796783807857364531 send=1796783807859196768 done=1796783807898132004 send-before-done=True"
+    },
+    {
+      "check": "r3-legacy legacy-release old-path cleanup exactly once",
+      "ok": true,
+      "detail": "rc=0 expected=0 done={'legacy-release': 1, 'root': 1} calls={'legacy-release': 1, 'root': 1}"
+    },
+    {
+      "case": "legacy-release",
+      "rc": 0,
+      "elapsed_ms": 10.0,
+      "cleanup_done": {
+        "legacy-release": 1,
+        "root": 1
+      },
+      "calls": {
+        "legacy-release": 1,
+        "root": 1
+      }
+    },
+    {
+      "check": "r3-legacy legacy-release-fail old-path cleanup exactly once",
+      "ok": true,
+      "detail": "rc=1 expected=1 done={'legacy-release': 1, 'root': 1} calls={'legacy-release': 1, 'root': 1}"
+    },
+    {
+      "case": "legacy-release-fail",
+      "rc": 1,
+      "elapsed_ms": 17.3,
+      "cleanup_done": {
+        "legacy-release": 1,
+        "root": 1
+      },
+      "calls": {
+        "legacy-release": 1,
+        "root": 1
+      }
+    },
+    {
+      "check": "r3-legacy legacy-inspect old-path cleanup exactly once",
+      "ok": true,
+      "detail": "rc=0 expected=0 done={'legacy-inspect': 1, 'root': 1} calls={'legacy-inspect': 1, 'root': 1}"
+    },
+    {
+      "case": "legacy-inspect",
+      "rc": 0,
+      "elapsed_ms": 9.9,
+      "cleanup_done": {
+        "legacy-inspect": 1,
+        "root": 1
+      },
+      "calls": {
+        "legacy-inspect": 1,
+        "root": 1
+      }
+    },
+    {
+      "check": "r3-legacy legacy-inspect-fail old-path cleanup exactly once",
+      "ok": true,
+      "detail": "rc=1 expected=1 done={'legacy-inspect': 1, 'root': 1} calls={'legacy-inspect': 1, 'root': 1}"
+    },
+    {
+      "case": "legacy-inspect-fail",
+      "rc": 1,
+      "elapsed_ms": 9.5,
+      "cleanup_done": {
+        "legacy-inspect": 1,
+        "root": 1
+      },
+      "calls": {
+        "legacy-inspect": 1,
+        "root": 1
+      }
+    },
+    {
+      "check": "r3-legacy legacy-audit-fail old-path cleanup exactly once",
+      "ok": true,
+      "detail": "rc=1 expected=1 done={'legacy-audit': 1, 'root': 1} calls={'legacy-audit': 1, 'root': 1}"
+    },
+    {
+      "case": "legacy-audit-fail",
+      "rc": 1,
+      "elapsed_ms": 17.6,
+      "cleanup_done": {
+        "legacy-audit": 1,
+        "root": 1
+      },
+      "calls": {
+        "legacy-audit": 1,
+        "root": 1
+      }
+    },
+    {
+      "check": "r3-trap mixed path releases once",
+      "ok": true,
+      "detail": "rc=0 done={'trap-old-unified': 1, 'root': 1} calls={'trap-old-unified': 2, 'root': 1}"
+    },
+    {
+      "case": "trap-mixed",
+      "rc": 0,
+      "elapsed_ms": 16.9,
+      "cleanup_done": {
+        "trap-old-unified": 1,
+        "root": 1
+      },
+      "calls": {
+        "trap-old-unified": 2,
+        "root": 1
+      }
+    },
+    {
+      "check": "r3-help-root no cleanup",
+      "ok": true,
+      "detail": "rc=0 cleanup_events=0"
+    },
+    {
+      "case": "help-root",
+      "rc": 0,
+      "elapsed_ms": 18.1
+    },
+    {
+      "check": "r3-help-release no cleanup",
+      "ok": true,
+      "detail": "rc=0 cleanup_events=0"
+    },
+    {
+      "case": "help-release",
+      "rc": 0,
+      "elapsed_ms": 18.5
+    },
+    {
+      "check": "r3-completion no cleanup but ran",
+      "ok": true,
+      "detail": "rc=0 cleanup=0 comp_ran=True"
+    },
+    {
+      "case": "completion",
+      "rc": 0,
+      "elapsed_ms": 9.7
+    },
+    {
+      "check": "r4-success rc=0",
+      "ok": true,
+      "detail": "rc=0"
+    },
+    {
+      "check": "r4-success cleanup exactly once each",
+      "ok": true,
+      "detail": "done={'inspect': 1, 'root': 1}"
+    },
+    {
+      "check": "r4-success cleanup ctx/values usable",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "case": "success",
+      "rc": 0,
+      "elapsed_ms": 9.7,
+      "cleanup_done": {
+        "inspect": 1,
+        "root": 1
+      }
+    },
+    {
+      "check": "r4-failure-plain rc=1",
+      "ok": true,
+      "detail": "rc=1"
+    },
+    {
+      "check": "r4-failure-plain cleanup exactly once",
+      "ok": true,
+      "detail": "done={'inspect': 1, 'root': 1}"
+    },
+    {
+      "check": "r4-failure-plain cleanup ctx/values usable",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "case": "failure-plain",
+      "rc": 1,
+      "elapsed_ms": 9.4,
+      "cleanup_done": {
+        "inspect": 1,
+        "root": 1
+      }
+    },
+    {
+      "check": "r4-failure-exit7 maps to code 7",
+      "ok": true,
+      "detail": "rc=7"
+    },
+    {
+      "check": "r4-failure-exit7 message printed",
+      "ok": true,
+      "detail": "inspect coded failure (code 7)"
+    },
+    {
+      "check": "r4-failure-exit7 cleanup ran before exit",
+      "ok": true,
+      "detail": "done={'inspect': 1, 'root': 1}"
+    },
+    {
+      "case": "failure-exit7",
+      "rc": 7,
+      "elapsed_ms": 9.2,
+      "cleanup_done": {
+        "inspect": 1,
+        "root": 1
+      }
+    },
+    {
+      "check": "r4-interrupt-before-required graceful exit (130)",
+      "ok": true,
+      "detail": "rc=130 stderr=''"
+    },
+    {
+      "check": "r4-interrupt-before-required no missing-param noise",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "r4-interrupt-before-required action never ran",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "r4-interrupt-before-required cleanup once each",
+      "ok": true,
+      "detail": "done={'precheck': 1, 'root': 1}"
+    },
+    {
+      "check": "r4-interrupt-before-required cleanup ctx/values usable",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "r4-interrupt-before-required latency <= 200ms",
+      "ok": true,
+      "detail": "latency=3.8ms"
+    },
+    {
+      "case": "interrupt-before-required",
+      "rc": 130,
+      "elapsed_ms": 12.8,
+      "signal_latency_ms": 3.8,
+      "cleanup_done": {
+        "precheck": 1,
+        "root": 1
+      },
+      "latency_ms": 3.813493996858597
+    },
+    {
+      "check": "r4-interrupt-action graceful exit (130)",
+      "ok": true,
+      "detail": "rc=130 stderr=''"
+    },
+    {
+      "check": "r4-interrupt-action action observed cancellation",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "r4-interrupt-action cleanup once each",
+      "ok": true,
+      "detail": "done={'release': 1, 'root': 1}"
+    },
+    {
+      "check": "r4-interrupt-action parent/child values + live ctx in cleanup",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "r4-interrupt-action latency <= 200ms",
+      "ok": true,
+      "detail": "latency=3.8ms"
+    },
+    {
+      "case": "interrupt-action",
+      "rc": 130,
+      "elapsed_ms": 7.1,
+      "signal_latency_ms": 3.8,
+      "cleanup_done": {
+        "release": 1,
+        "root": 1
+      },
+      "latency_ms": 3.849643995636143
+    },
+    {
+      "check": "r4-interrupt-cleanup graceful exit (130)",
+      "ok": true,
+      "detail": "rc=130 stderr=''"
+    },
+    {
+      "check": "r4-interrupt-cleanup finished exactly once",
+      "ok": true,
+      "detail": "done={'cleanupstage': 1, 'root': 1}"
+    },
+    {
+      "check": "r4-interrupt-cleanup signal landed inside cleanup window",
+      "ok": true,
+      "detail": "start=1796783808112328904 send=1796783808113172527 done=1796783808153185774 send-before-done=True"
+    },
+    {
+      "check": "r4-interrupt-cleanup cleanup ctx not canceled",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "r4-interrupt-cleanup latency <= 200ms",
+      "ok": true,
+      "detail": "latency=64.5ms"
+    },
+    {
+      "case": "interrupt-cleanup",
+      "rc": 130,
+      "elapsed_ms": 71.1,
+      "signal_latency_ms": 64.5,
+      "cleanup_done": {
+        "cleanupstage": 1,
+        "root": 1
+      },
+      "latency_ms": 64.46279100055108,
+      "ordering": "start=1796783808112328904 send=1796783808113172527 done=1796783808153185774 send-before-done=True"
+    },
+    {
+      "check": "r4-legacy legacy-release old-path cleanup exactly once",
+      "ok": true,
+      "detail": "rc=0 expected=0 done={'legacy-release': 1, 'root': 1} calls={'legacy-release': 1, 'root': 1}"
+    },
+    {
+      "case": "legacy-release",
+      "rc": 0,
+      "elapsed_ms": 18.4,
+      "cleanup_done": {
+        "legacy-release": 1,
+        "root": 1
+      },
+      "calls": {
+        "legacy-release": 1,
+        "root": 1
+      }
+    },
+    {
+      "check": "r4-legacy legacy-release-fail old-path cleanup exactly once",
+      "ok": true,
+      "detail": "rc=1 expected=1 done={'legacy-release': 1, 'root': 1} calls={'legacy-release': 1, 'root': 1}"
+    },
+    {
+      "case": "legacy-release-fail",
+      "rc": 1,
+      "elapsed_ms": 18.0,
+      "cleanup_done": {
+        "legacy-release": 1,
+        "root": 1
+      },
+      "calls": {
+        "legacy-release": 1,
+        "root": 1
+      }
+    },
+    {
+      "check": "r4-legacy legacy-inspect old-path cleanup exactly once",
+      "ok": true,
+      "detail": "rc=0 expected=0 done={'legacy-inspect': 1, 'root': 1} calls={'legacy-inspect': 1, 'root': 1}"
+    },
+    {
+      "case": "legacy-inspect",
+      "rc": 0,
+      "elapsed_ms": 9.7,
+      "cleanup_done": {
+        "legacy-inspect": 1,
+        "root": 1
+      },
+      "calls": {
+        "legacy-inspect": 1,
+        "root": 1
+      }
+    },
+    {
+      "check": "r4-legacy legacy-inspect-fail old-path cleanup exactly once",
+      "ok": true,
+      "detail": "rc=1 expected=1 done={'legacy-inspect': 1, 'root': 1} calls={'legacy-inspect': 1, 'root': 1}"
+    },
+    {
+      "case": "legacy-inspect-fail",
+      "rc": 1,
+      "elapsed_ms": 9.1,
+      "cleanup_done": {
+        "legacy-inspect": 1,
+        "root": 1
+      },
+      "calls": {
+        "legacy-inspect": 1,
+        "root": 1
+      }
+    },
+    {
+      "check": "r4-legacy legacy-audit-fail old-path cleanup exactly once",
+      "ok": true,
+      "detail": "rc=1 expected=1 done={'legacy-audit': 1, 'root': 1} calls={'legacy-audit': 1, 'root': 1}"
+    },
+    {
+      "case": "legacy-audit-fail",
+      "rc": 1,
+      "elapsed_ms": 8.9,
+      "cleanup_done": {
+        "legacy-audit": 1,
+        "root": 1
+      },
+      "calls": {
+        "legacy-audit": 1,
+        "root": 1
+      }
+    },
+    {
+      "check": "r4-trap mixed path releases once",
+      "ok": true,
+      "detail": "rc=0 done={'trap-old-unified': 1, 'root': 1} calls={'trap-old-unified': 2, 'root': 1}"
+    },
+    {
+      "case": "trap-mixed",
+      "rc": 0,
+      "elapsed_ms": 8.4,
+      "cleanup_done": {
+        "trap-old-unified": 1,
+        "root": 1
+      },
+      "calls": {
+        "trap-old-unified": 2,
+        "root": 1
+      }
+    },
+    {
+      "check": "r4-help-root no cleanup",
+      "ok": true,
+      "detail": "rc=0 cleanup_events=0"
+    },
+    {
+      "case": "help-root",
+      "rc": 0,
+      "elapsed_ms": 8.3
+    },
+    {
+      "check": "r4-help-release no cleanup",
+      "ok": true,
+      "detail": "rc=0 cleanup_events=0"
+    },
+    {
+      "case": "help-release",
+      "rc": 0,
+      "elapsed_ms": 17.3
+    },
+    {
+      "check": "r4-completion no cleanup but ran",
+      "ok": true,
+      "detail": "rc=0 cleanup=0 comp_ran=True"
+    },
+    {
+      "case": "completion",
+      "rc": 0,
+      "elapsed_ms": 17.0
+    },
+    {
+      "check": "r5-success rc=0",
+      "ok": true,
+      "detail": "rc=0"
+    },
+    {
+      "check": "r5-success cleanup exactly once each",
+      "ok": true,
+      "detail": "done={'inspect': 1, 'root': 1}"
+    },
+    {
+      "check": "r5-success cleanup ctx/values usable",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "case": "success",
+      "rc": 0,
+      "elapsed_ms": 8.9,
+      "cleanup_done": {
+        "inspect": 1,
+        "root": 1
+      }
+    },
+    {
+      "check": "r5-failure-plain rc=1",
+      "ok": true,
+      "detail": "rc=1"
+    },
+    {
+      "check": "r5-failure-plain cleanup exactly once",
+      "ok": true,
+      "detail": "done={'inspect': 1, 'root': 1}"
+    },
+    {
+      "check": "r5-failure-plain cleanup ctx/values usable",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "case": "failure-plain",
+      "rc": 1,
+      "elapsed_ms": 17.2,
+      "cleanup_done": {
+        "inspect": 1,
+        "root": 1
+      }
+    },
+    {
+      "check": "r5-failure-exit7 maps to code 7",
+      "ok": true,
+      "detail": "rc=7"
+    },
+    {
+      "check": "r5-failure-exit7 message printed",
+      "ok": true,
+      "detail": "inspect coded failure (code 7)"
+    },
+    {
+      "check": "r5-failure-exit7 cleanup ran before exit",
+      "ok": true,
+      "detail": "done={'inspect': 1, 'root': 1}"
+    },
+    {
+      "case": "failure-exit7",
+      "rc": 7,
+      "elapsed_ms": 8.8,
+      "cleanup_done": {
+        "inspect": 1,
+        "root": 1
+      }
+    },
+    {
+      "check": "r5-interrupt-before-required graceful exit (130)",
+      "ok": true,
+      "detail": "rc=130 stderr=''"
+    },
+    {
+      "check": "r5-interrupt-before-required no missing-param noise",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "r5-interrupt-before-required action never ran",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "r5-interrupt-before-required cleanup once each",
+      "ok": true,
+      "detail": "done={'precheck': 1, 'root': 1}"
+    },
+    {
+      "check": "r5-interrupt-before-required cleanup ctx/values usable",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "r5-interrupt-before-required latency <= 200ms",
+      "ok": true,
+      "detail": "latency=3.5ms"
+    },
+    {
+      "case": "interrupt-before-required",
+      "rc": 130,
+      "elapsed_ms": 10.0,
+      "signal_latency_ms": 3.5,
+      "cleanup_done": {
+        "precheck": 1,
+        "root": 1
+      },
+      "latency_ms": 3.518732999509666
+    },
+    {
+      "check": "r5-interrupt-action graceful exit (130)",
+      "ok": true,
+      "detail": "rc=130 stderr=''"
+    },
+    {
+      "check": "r5-interrupt-action action observed cancellation",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "r5-interrupt-action cleanup once each",
+      "ok": true,
+      "detail": "done={'release': 1, 'root': 1}"
+    },
+    {
+      "check": "r5-interrupt-action parent/child values + live ctx in cleanup",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "r5-interrupt-action latency <= 200ms",
+      "ok": true,
+      "detail": "latency=3.5ms"
+    },
+    {
+      "case": "interrupt-action",
+      "rc": 130,
+      "elapsed_ms": 9.8,
+      "signal_latency_ms": 3.5,
+      "cleanup_done": {
+        "release": 1,
+        "root": 1
+      },
+      "latency_ms": 3.5483739993651398
+    },
+    {
+      "check": "r5-interrupt-cleanup graceful exit (130)",
+      "ok": true,
+      "detail": "rc=130 stderr=''"
+    },
+    {
+      "check": "r5-interrupt-cleanup finished exactly once",
+      "ok": true,
+      "detail": "done={'cleanupstage': 1, 'root': 1}"
+    },
+    {
+      "check": "r5-interrupt-cleanup signal landed inside cleanup window",
+      "ok": true,
+      "detail": "start=1796783808357138901 send=1796783808358937060 done=1796783808397917723 send-before-done=True"
+    },
+    {
+      "check": "r5-interrupt-cleanup cleanup ctx not canceled",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "r5-interrupt-cleanup latency <= 200ms",
+      "ok": true,
+      "detail": "latency=64.6ms"
+    },
+    {
+      "case": "interrupt-cleanup",
+      "rc": 130,
+      "elapsed_ms": 70.6,
+      "signal_latency_ms": 64.6,
+      "cleanup_done": {
+        "cleanupstage": 1,
+        "root": 1
+      },
+      "latency_ms": 64.57077999948524,
+      "ordering": "start=1796783808357138901 send=1796783808358937060 done=1796783808397917723 send-before-done=True"
+    },
+    {
+      "check": "r5-legacy legacy-release old-path cleanup exactly once",
+      "ok": true,
+      "detail": "rc=0 expected=0 done={'legacy-release': 1, 'root': 1} calls={'legacy-release': 1, 'root': 1}"
+    },
+    {
+      "case": "legacy-release",
+      "rc": 0,
+      "elapsed_ms": 8.2,
+      "cleanup_done": {
+        "legacy-release": 1,
+        "root": 1
+      },
+      "calls": {
+        "legacy-release": 1,
+        "root": 1
+      }
+    },
+    {
+      "check": "r5-legacy legacy-release-fail old-path cleanup exactly once",
+      "ok": true,
+      "detail": "rc=1 expected=1 done={'legacy-release': 1, 'root': 1} calls={'legacy-release': 1, 'root': 1}"
+    },
+    {
+      "case": "legacy-release-fail",
+      "rc": 1,
+      "elapsed_ms": 3.8,
+      "cleanup_done": {
+        "legacy-release": 1,
+        "root": 1
+      },
+      "calls": {
+        "legacy-release": 1,
+        "root": 1
+      }
+    },
+    {
+      "check": "r5-legacy legacy-inspect old-path cleanup exactly once",
+      "ok": true,
+      "detail": "rc=0 expected=0 done={'legacy-inspect': 1, 'root': 1} calls={'legacy-inspect': 1, 'root': 1}"
+    },
+    {
+      "case": "legacy-inspect",
+      "rc": 0,
+      "elapsed_ms": 3.9,
+      "cleanup_done": {
+        "legacy-inspect": 1,
+        "root": 1
+      },
+      "calls": {
+        "legacy-inspect": 1,
+        "root": 1
+      }
+    },
+    {
+      "check": "r5-legacy legacy-inspect-fail old-path cleanup exactly once",
+      "ok": true,
+      "detail": "rc=1 expected=1 done={'legacy-inspect': 1, 'root': 1} calls={'legacy-inspect': 1, 'root': 1}"
+    },
+    {
+      "case": "legacy-inspect-fail",
+      "rc": 1,
+      "elapsed_ms": 8.5,
+      "cleanup_done": {
+        "legacy-inspect": 1,
+        "root": 1
+      },
+      "calls": {
+        "legacy-inspect": 1,
+        "root": 1
+      }
+    },
+    {
+      "check": "r5-legacy legacy-audit-fail old-path cleanup exactly once",
+      "ok": true,
+      "detail": "rc=1 expected=1 done={'legacy-audit': 1, 'root': 1} calls={'legacy-audit': 1, 'root': 1}"
+    },
+    {
+      "case": "legacy-audit-fail",
+      "rc": 1,
+      "elapsed_ms": 8.4,
+      "cleanup_done": {
+        "legacy-audit": 1,
+        "root": 1
+      },
+      "calls": {
+        "legacy-audit": 1,
+        "root": 1
+      }
+    },
+    {
+      "check": "r5-trap mixed path releases once",
+      "ok": true,
+      "detail": "rc=0 done={'trap-old-unified': 1, 'root': 1} calls={'trap-old-unified': 2, 'root': 1}"
+    },
+    {
+      "case": "trap-mixed",
+      "rc": 0,
+      "elapsed_ms": 8.6,
+      "cleanup_done": {
+        "trap-old-unified": 1,
+        "root": 1
+      },
+      "calls": {
+        "trap-old-unified": 2,
+        "root": 1
+      }
+    },
+    {
+      "check": "r5-help-root no cleanup",
+      "ok": true,
+      "detail": "rc=0 cleanup_events=0"
+    },
+    {
+      "case": "help-root",
+      "rc": 0,
+      "elapsed_ms": 8.3
+    },
+    {
+      "check": "r5-help-release no cleanup",
+      "ok": true,
+      "detail": "rc=0 cleanup_events=0"
+    },
+    {
+      "case": "help-release",
+      "rc": 0,
+      "elapsed_ms": 8.3
+    },
+    {
+      "check": "r5-completion no cleanup but ran",
+      "ok": true,
+      "detail": "rc=0 cleanup=0 comp_ran=True"
+    },
+    {
+      "case": "completion",
+      "rc": 0,
+      "elapsed_ms": 8.2
+    },
+    {
+      "check": "peak RSS <= 16 MiB",
+      "ok": true,
+      "detail": "RSS=4.2 MiB (4352 kB); baseline reference 14 MiB"
+    }
+  ]
+}
